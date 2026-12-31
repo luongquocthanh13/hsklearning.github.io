@@ -10,6 +10,15 @@ button,input,textarea,select{font:inherit;color:inherit;background:var(--c);bord
 .path{display:flex;flex-direction:column;align-items:center;gap:12px}.node{width:84px;height:76px;border-radius:50%}
 .zi{font:700 clamp(46px,15vw,82px)/1.25 "Songti SC","SimSun",serif;text-align:center}.mid{text-align:center}.grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .fb{border-radius:16px;padding:12px;margin-top:12px;border:3px solid var(--g)}.fb.bad{border-color:var(--r)}.rad{border:2px solid var(--l);border-radius:12px;padding:8px;margin:6px 0}
+body{background:linear-gradient(160deg,#dff6ef,#fff1d6 50%,#ffe3ea) fixed}
+:root{--c:#fffdfa;--l:#b9d9d0}
+.top{background:var(--g);color:#fff;border-radius:16px;padding:12px 16px;margin-bottom:10px;align-items:center}
+.path h3{width:100%;box-sizing:border-box;text-align:center;color:#fff;background:#d9577a;border-radius:16px;padding:12px;margin:18px 0 4px}
+.path h3:nth-of-type(3n+2){background:#e08a1e}.path h3:nth-of-type(3n){background:#5b6fd6}
+.path small{background:var(--c);border-radius:20px;padding:2px 12px}
+.node{background:#ffd966;border-color:#d9a514;color:#5a4300;font-size:28px}.node.p{color:#fff}
+.zi{color:#c62f3b}.rad{background:var(--c)}.fb{background:var(--c)}
+@media(prefers-color-scheme:dark){:root{--c:#1c2d33;--l:#3a525b}body{background:linear-gradient(160deg,#10272a,#241f33) fixed}.zi{color:#ff8b8b}}
 </style><main id="v"></main>
 <script type="text/plain" data-level="HSK 4">
 啊|ā|a, ồ
@@ -546,6 +555,13 @@ const groups=TOPICS.split('\n').map(l=>{const[name,ws]=l.split(':');return[name,
 groups.forEach(g=>g[1].forEach(w=>seen.add(w[0])));groups.push(['Từ khác',a.filter(w=>!seen.has(w[0]))]);
 for(const[name,ws]of groups){if(!ws.length)continue;add('h3',`${name} (${ws.filter(w=>known[w[0]]).length}/${ws.length})`,'',path);
 for(let i=0;i*7<ws.length;i++){const part=ws.slice(i*7,i*7+7),k=lv+':'+name+i,ok=done[k];add('small',`Bài ${i+1}: ${part.slice(0,3).map(w=>esc(w[0])).join(' ')}`,'',path);const b=btn(ok?'✓':'★',()=>start(part,k),'node'+(ok?' p':''),path);b.style.marginLeft=[0,90,130,90,0,-90,-130,-90][n++%8]+'px';if(!ok&&!cur){cur=b;b.className+=' on'}}}
+btn('⬇ Xuất tiến độ (tải file)',()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({known,wrong,days,done,xp,mine})],{type:'application/json'}));a.download='tien-do-hsk.json';a.click()});
+add('div','⬆ Nhập tiến độ: chọn file đã xuất','mid');const fi=add('input','','w');fi.type='file';fi.accept='.json';
+fi.onchange=async()=>{try{const o=JSON.parse(await fi.files[0].text());if(!o.days||!o.known)throw 0;
+for(const[d,v]of Object.entries(o.days)){const c=days[d]||[];days[d]=[0,1,2,3].map(i=>Math.max(c[i]||0,v[i]||0))}
+Object.assign(known,o.known);Object.assign(wrong,o.wrong);Object.assign(done,o.done);xp=Math.max(xp,o.xp||0);
+for(const[k,v]of Object.entries(o.mine||{}))if(!mine[k]||v.length>mine[k].length)mine[k]=sets[k]=v;
+for(const[k,x]of Object.entries({known,wrong,days,done,xp,mine}))sv(k,x);home();alert('Đã nhập tiến độ')}catch{alert('File không đúng')}};
 const d=add('details','<summary>Lịch sử, thêm bộ từ, xuất Anki</summary>');
 add('div',Object.keys(days).sort().reverse().slice(0,14).map(x=>`${x}: ${days[x][0]} câu, đúng ${days[x][1]}, ${days[x][3]||0} XP`).join('<br>'),'',d);
 const nm=add('input','','w',d);nm.placeholder='Tên bộ, vd HSK 5';const tx=add('textarea','','w',d);tx.placeholder='chữ|pinyin|nghĩa (mỗi dòng 1 từ)';
